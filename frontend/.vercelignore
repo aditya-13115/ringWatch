@@ -1,0 +1,4 @@
+# The web app's own ignore file. Without it, Vercel applies the repository-root
+# .vercelignore, which excludes frontend/ (it is meant for the API project).
+node_modules
+dist
