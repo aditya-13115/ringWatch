@@ -6,7 +6,7 @@ export default function HumanReviewQueue() {
   return (
     <div className="max-w-xl mx-auto space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold">Human Review</h2>
+        <h2 className="page-title">Human review</h2>
         <p className="text-sm text-muted-foreground">
           Account: {accountId}
         </p>
@@ -38,7 +38,7 @@ export default function HumanReviewQueue() {
       </div>
 
       <div className="flex gap-3">
-        <button className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+        <button className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90">
           Approve Refund
         </button>
         <button className="rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-accent">

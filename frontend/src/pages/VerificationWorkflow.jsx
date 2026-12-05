@@ -13,7 +13,7 @@ export default function VerificationWorkflow() {
   return (
     <div className="max-w-lg mx-auto space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold">Step-Up Verification</h2>
+        <h2 className="page-title">Step-up verification</h2>
         <p className="text-sm text-muted-foreground">
           Account: {accountId}
         </p>
@@ -34,7 +34,7 @@ export default function VerificationWorkflow() {
         </ul>
       </div>
 
-      <button className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+      <button className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90">
         Submit Verification
       </button>
     </div>

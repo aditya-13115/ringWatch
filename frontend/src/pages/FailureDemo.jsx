@@ -31,16 +31,16 @@ function StatusBadge({ status }) {
     normalized.includes("QUARANT")
   ) {
     className +=
-      " border-red-500/30 bg-red-500/15 text-red-300";
+      " border-destructive/30 bg-destructive/10 text-destructive";
   } else if (
     normalized.includes("SUCCESS") ||
     normalized.includes("PROCESSED")
   ) {
     className +=
-      " border-emerald-500/30 bg-emerald-500/15 text-emerald-300";
+      " border-ok/30 bg-ok/10 text-ok";
   } else {
     className +=
-      " border-slate-500/30 bg-slate-500/15 text-slate-300";
+      " border-border bg-muted text-muted-foreground";
   }
 
   return <span className={className}>{status}</span>;
@@ -140,7 +140,7 @@ function RecordTable({ records, quarantined = false }) {
                       {errors.length > 0 ? (
                         errors.map((error, errorIndex) => (
                           <div key={errorIndex}>
-                            <div className="font-medium text-red-400">
+                            <div className="font-medium text-destructive">
                               {error.field}
                             </div>
 
@@ -164,7 +164,7 @@ function RecordTable({ records, quarantined = false }) {
 
                 {quarantined && (
                   <td className="whitespace-nowrap px-4 py-3">
-                    <span className="rounded-full border border-orange-500/30 bg-orange-500/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
+                    <span className="rounded-full border border-tier-high/30 bg-tier-high/10 px-2.5 py-1 text-xs font-semibold text-tier-high">
                       {record.action || "HUMAN_REVIEW"}
                     </span>
                   </td>
@@ -311,13 +311,13 @@ function ResultPanel({ result, mode }) {
 
       {/* Safety guarantee */}
       {result.safety && (
-        <section className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-5">
-          <h3 className="font-semibold text-emerald-300">
+        <section className="rounded-lg border border-ok/30 bg-ok/5 p-5">
+          <h3 className="font-semibold text-ok">
             Safety Guarantee
           </h3>
 
           {isRazorpay ? (
-            <div className="mt-3 space-y-2 text-sm text-emerald-200">
+            <div className="mt-3 space-y-2 text-sm text-foreground">
               <div>
                 ✓ Sent to model inference:{" "}
                 <strong>NO</strong>
@@ -334,7 +334,7 @@ function ResultPanel({ result, mode }) {
               </div>
             </div>
           ) : (
-            <div className="mt-3 space-y-2 text-sm text-emerald-200">
+            <div className="mt-3 space-y-2 text-sm text-foreground">
               <div>
                 ✓ Malformed entered investigation pipeline:{" "}
                 <strong>
@@ -404,12 +404,12 @@ function ResultPanel({ result, mode }) {
 
       {/* Fault injection */}
       {!isRazorpay && result.fault_injection && (
-        <section className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-5">
-          <h3 className="font-semibold text-yellow-300">
+        <section className="rounded-lg border border-tag/60 bg-tag/10 p-5">
+          <h3 className="font-semibold text-foreground">
             Fault Injection
           </h3>
 
-          <div className="mt-2 text-sm text-yellow-200">
+          <div className="mt-2 text-sm text-foreground">
             <div>
               Enabled:{" "}
               <strong>
@@ -496,7 +496,7 @@ export default function FailureDemo() {
     <div className="mx-auto max-w-7xl px-6 py-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">
+        <h1 className="page-title">
           Post-delivery abuse investigation
         </h1>
 
@@ -540,7 +540,7 @@ export default function FailureDemo() {
 
       {/* Error */}
       {error && (
-        <div className="mt-6 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+        <div className="mt-6 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -612,15 +612,15 @@ export default function FailureDemo() {
                   100 total
                 </span>
 
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-emerald-300">
+                <span className="rounded-full border border-ok/30 bg-ok/10 px-3 py-1 text-ok">
                   90 valid
                 </span>
 
-                <span className="rounded-full border border-red-500/30 bg-red-500/15 px-3 py-1 text-red-300">
+                <span className="rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-destructive">
                   10 malformed
                 </span>
 
-                <span className="rounded-full border border-orange-500/30 bg-orange-500/15 px-3 py-1 text-orange-300">
+                <span className="rounded-full border border-tier-high/30 bg-tier-high/10 px-3 py-1 text-tier-high">
                   10 quarantined
                 </span>
               </div>

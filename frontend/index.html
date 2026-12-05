@@ -3,14 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="RingWatch — Explainable detection and investigation of coordinated refund abuse rings." />
+    <meta name="description" content="RingWatch finds coordinated refund-abuse rings, shows why accounts are linked, and suggests a bounded next step for a human investigator." />
+    <meta name="theme-color" content="#e4e7ea" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>RingWatch</title>
+    <link rel="preload" href="/fonts/archivo-100-900-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plexmono-500-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>RingWatch: refund-abuse ring detection</title>
     <script>
-      // Apply the persisted theme before paint (dark by default) to avoid a flash.
+      // Light is the default. Only an explicit pick (saved by the theme
+      // toggle under "rw-theme") switches to dark, applied before paint.
       try {
-        var t = localStorage.getItem("theme");
-        if (t === "dark" || (t === null && true)) document.documentElement.classList.add("dark");
+        if (localStorage.getItem("rw-theme") === "dark") {
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#161314");
+        }
       } catch (e) {}
     </script>
   </head>

@@ -321,7 +321,7 @@ export default function AddressNormalization() {
           Address intelligence
         </p>
 
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+        <h2 className="page-title mt-1">
           Address Normalization
         </h2>
 
@@ -345,7 +345,7 @@ export default function AddressNormalization() {
           <Card className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   Step 1
                 </p>
 
@@ -359,7 +359,7 @@ export default function AddressNormalization() {
                 </p>
               </div>
 
-              <span className="rounded-full border border-border px-2 py-1 text-[9px] font-medium">
+              <span className="rounded-full border border-border px-2 py-1 text-2xs font-medium">
                 {filledFieldCount}/10
               </span>
             </div>
@@ -375,7 +375,7 @@ export default function AddressNormalization() {
                     key={key}
                     className="block"
                   >
-                    <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <span className="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                       {label}
                     </span>
 
@@ -409,11 +409,11 @@ export default function AddressNormalization() {
             <div className="mt-4 rounded-lg border border-border bg-muted/20 p-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-medium">
+                  <p className="text-2xs font-medium">
                     Have a messy address string?
                   </p>
 
-                  <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
+                  <p className="mt-1 text-2xs leading-4 text-muted-foreground">
                     Paste it here only when you want the system to auto-fill
                     the structured fields.
                   </p>
@@ -427,7 +427,7 @@ export default function AddressNormalization() {
                         !current
                     )
                   }
-                  className="shrink-0 rounded-md border border-border px-2.5 py-1.5 text-[10px] font-medium hover:bg-accent"
+                  className="shrink-0 rounded-md border border-border px-2.5 py-1.5 text-2xs font-medium hover:bg-accent"
                 >
                   {showRawHelper
                     ? "Hide"
@@ -469,7 +469,7 @@ export default function AddressNormalization() {
                       verifying ||
                       !rawAddress.trim()
                     }
-                    className="mt-2 rounded-md border border-border px-3 py-2 text-[10px] font-medium hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-2 rounded-md border border-border px-3 py-2 text-2xs font-medium hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {extracting
                       ? "Extracting…"
@@ -491,7 +491,7 @@ export default function AddressNormalization() {
                   filledFieldCount ===
                     0
                 }
-                className="flex-1 rounded-md bg-black px-4 py-2.5 text-xs font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+                className="flex-1 rounded-md bg-foreground px-4 py-2.5 text-xs font-medium text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {verifying
                   ? "Verifying…"
@@ -515,7 +515,7 @@ export default function AddressNormalization() {
           </Card>
 
           <Card className="p-4">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
               Matching approach
             </p>
 
@@ -570,7 +570,7 @@ export default function AddressNormalization() {
               <Card className="p-5">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                       Step 2 · Verification
                     </p>
 
@@ -588,7 +588,7 @@ export default function AddressNormalization() {
                   </div>
 
                   <div className="shrink-0 rounded-lg border border-border px-4 py-3 text-center">
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       Confidence
                     </p>
 
@@ -605,7 +605,7 @@ export default function AddressNormalization() {
                       )}
                     </p>
 
-                    <p className="mt-1 text-[9px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       {result.requires_human_review
                         ? "Human review recommended"
                         : "Safe to accept"}
@@ -656,7 +656,7 @@ export default function AddressNormalization() {
                   BEST MATCH
                   ------------------------------------------------------ */}
               <Card className="p-5">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   Best canonical match
                 </p>
 
@@ -666,7 +666,7 @@ export default function AddressNormalization() {
                       "No canonical address selected"}
                   </p>
 
-                  <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+                  <p className="mt-2 font-mono text-2xs text-muted-foreground">
                     {result.candidate_address_id ||
                       "No address ID"}
                   </p>
@@ -679,7 +679,7 @@ export default function AddressNormalization() {
               <Card className="p-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                       Candidate comparison
                     </p>
 
@@ -688,7 +688,7 @@ export default function AddressNormalization() {
                     </h3>
                   </div>
 
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-2xs text-muted-foreground">
                     Field-level scoring
                   </span>
                 </div>
@@ -712,7 +712,7 @@ export default function AddressNormalization() {
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-[9px] uppercase tracking-wide text-muted-foreground">
+                            <p className="text-2xs uppercase tracking-wide text-muted-foreground">
                               Rank #
                               {index + 1}
                             </p>
@@ -744,7 +744,7 @@ export default function AddressNormalization() {
                               )}
                             </p>
 
-                            <p className="text-[9px] text-muted-foreground">
+                            <p className="text-2xs text-muted-foreground">
                               overall
                             </p>
                           </div>
@@ -777,13 +777,13 @@ export default function AddressNormalization() {
                                   className="rounded-md border border-border bg-background p-2"
                                 >
                                   <div className="flex items-center justify-between gap-2">
-                                    <span className="truncate text-[9px] text-muted-foreground">
+                                    <span className="truncate text-2xs text-muted-foreground">
                                       {
                                         label
                                       }
                                     </span>
 
-                                    <span className="text-[9px] font-medium">
+                                    <span className="text-2xs font-medium">
                                       {Math.round(
                                         score *
                                           100
@@ -817,7 +817,7 @@ export default function AddressNormalization() {
                           .exact_fields
                           ?.length >
                           0 && (
-                          <p className="mt-3 text-[9px] leading-4 text-muted-foreground">
+                          <p className="mt-3 text-2xs leading-4 text-muted-foreground">
                             Exact:{" "}
                             {match.exact_fields.join(
                               ", "
@@ -834,7 +834,7 @@ export default function AddressNormalization() {
                   REVIEW GUIDANCE
                   ------------------------------------------------------ */}
               <Card className="p-5">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   Review guidance
                 </p>
 
@@ -874,11 +874,11 @@ function InfoTile({
 }) {
   return (
     <div className="rounded-md border border-border p-2.5">
-      <p className="text-[9px] text-muted-foreground">
+      <p className="text-2xs text-muted-foreground">
         {title}
       </p>
 
-      <p className="mt-1 text-[10px] font-medium leading-4">
+      <p className="mt-1 text-2xs font-medium leading-4">
         {value}
       </p>
     </div>
@@ -891,7 +891,7 @@ function Metric({
 }) {
   return (
     <div className="min-w-0 rounded-lg border border-border bg-muted/10 p-3">
-      <p className="truncate text-[9px] uppercase tracking-wide text-muted-foreground">
+      <p className="truncate text-2xs uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
 

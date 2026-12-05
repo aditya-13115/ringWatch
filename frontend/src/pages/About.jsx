@@ -38,13 +38,13 @@ function Constellation() {
     { x: 130, y: 130, focus: true },
   ];
   const edges = [
-    [5, 0, "#3b82f6"],
-    [5, 1, "#10b981"],
-    [5, 2, "#f59e0b"],
-    [5, 3, "#8b5cf6"],
-    [5, 4, "#ef4444"],
-    [0, 2, "#3b82f6"],
-    [1, 3, "#10b981"],
+    [5, 0, "#3b6fb6"],
+    [5, 1, "#2f8a6a"],
+    [5, 2, "#c98a12"],
+    [5, 3, "#7d5bc4"],
+    [5, 4, "#d6324a"],
+    [0, 2, "#3b6fb6"],
+    [1, 3, "#2f8a6a"],
   ];
   return (
     <svg viewBox="0 0 250 250" className="h-full w-full" role="img" aria-label="A network of accounts linked by shared identities">
@@ -156,7 +156,7 @@ export default function About() {
                 transition={{ duration: 0.4, delay: reduce ? 0 : i * 0.06 }}
                 className="relative"
               >
-                <span className="absolute -left-[34px] flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold tabular-nums backdrop-blur-lg">
+                <span className="absolute -left-[34px] flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold tabular-nums">
                   {i + 1}
                 </span>
                 <GlassPanel className="flex items-start gap-3 p-4">
@@ -247,7 +247,7 @@ export default function About() {
         <Eyebrow>Built with</Eyebrow>
         <div className="flex flex-wrap gap-2">
           {TECH_STACK.map((tech) => (
-            <span key={tech} className="rounded-full border border-border bg-card px-3 py-1 text-xs backdrop-blur-lg">
+            <span key={tech} className="rounded-full border border-border bg-card px-3 py-1 text-xs">
               {tech}
             </span>
           ))}

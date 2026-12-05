@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import Badge from "../components/Badge";
 import Card from "../components/Card";
 import GraphView from "../components/GraphView";
+import { factLabel, splitFeature } from "../utils/format";
 
 const INVESTIGATION_STORAGE_VERSION = 2;
 
@@ -230,16 +231,16 @@ function ActionPanel({ tier, accountId }) {
         <div className="flex flex-wrap gap-2">
           <Link
             to={`/verification/${accountId}`}
-            className="rounded-md bg-black px-4 py-2 text-sm text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+            className="rounded-md bg-foreground px-4 py-2 text-sm text-background hover:opacity-90"
           >
-            Review Soft Hold
+            Review soft hold
           </Link>
 
           <Link
             to={`/human-review/${accountId}`}
             className="rounded-md border border-border px-4 py-2 text-sm hover:bg-accent"
           >
-            Open Human Review
+            Open human review
           </Link>
         </div>
       );
@@ -248,9 +249,9 @@ function ActionPanel({ tier, accountId }) {
       return (
         <Link
           to={`/human-review/${accountId}`}
-          className="inline-block rounded-md bg-black px-4 py-2 text-sm text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+          className="inline-block rounded-md bg-foreground px-4 py-2 text-sm text-background hover:opacity-90"
         >
-          Start Review
+          Start review
         </Link>
       );
 
@@ -284,6 +285,17 @@ const INVESTIGATION_STEPS = [
   "Applying deterministic policy",
   "Complete",
 ];
+
+// A SHAP feature as words, with the LightGBM model (A or B) it came from.
+function FeatureName({ feature }) {
+  const { name, model } = splitFeature(feature);
+  return (
+    <>
+      {factLabel(name)}
+      {model && <span className="ml-1.5 text-2xs text-muted-foreground">model {model}</span>}
+    </>
+  );
+}
 
 export default function AccountInvestigation() {
   const { accountId } = useParams();
@@ -488,7 +500,7 @@ export default function AccountInvestigation() {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-xl font-semibold">
+              <h2 className="truncate font-mono text-2xl font-semibold">
                 {detail.account_id}
               </h2>
 
@@ -496,7 +508,7 @@ export default function AccountInvestigation() {
             </div>
 
             <p className="mt-1 text-xs text-muted-foreground">
-              Investigation Rank #{detail.rank} of{" "}
+              Rank {detail.rank} of{" "}
               {detail.rank_total ?? "—"}
               {" · "}
               {getModelDisplayName(detail.model_version)}
@@ -510,7 +522,7 @@ export default function AccountInvestigation() {
               to="/rings"
               className="rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-accent"
             >
-              View Ring Graph
+              View ring graph
             </Link>
 
             <ActionPanel
@@ -526,7 +538,7 @@ export default function AccountInvestigation() {
           ============================================================ */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
             Risk Score
           </p>
 
@@ -534,13 +546,13 @@ export default function AccountInvestigation() {
             {formatScore(detail.proba)}
           </p>
 
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-2xs text-muted-foreground">
             {detail.risk_tier}
           </p>
         </Card>
 
         <Card className="p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
             Community
           </p>
 
@@ -552,13 +564,13 @@ export default function AccountInvestigation() {
               : "—"}
           </p>
 
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-2xs text-muted-foreground">
             linked accounts
           </p>
         </Card>
 
         <Card className="p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
             Graph Links
           </p>
 
@@ -566,7 +578,7 @@ export default function AccountInvestigation() {
             {graphEvidence.total_graph_links ?? 0}
           </p>
 
-          <p className="truncate text-[10px] text-muted-foreground">
+          <p className="truncate text-2xs text-muted-foreground">
             {relationshipLabels[
               graphEvidence.strongest_edge_type
             ] ||
@@ -576,7 +588,7 @@ export default function AccountInvestigation() {
         </Card>
 
         <Card className="p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
             Policy Action
           </p>
 
@@ -584,7 +596,7 @@ export default function AccountInvestigation() {
             {detail.recommended_action || "No action"}
           </p>
 
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-2xs text-muted-foreground">
             Deterministic policy
           </p>
         </Card>
@@ -618,16 +630,17 @@ export default function AccountInvestigation() {
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="rounded-lg border border-border bg-muted/20 p-3">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   Top Signal
                 </p>
 
                 <p className="mt-1 line-clamp-2 text-sm font-medium">
-                  {detail.top_shap_features?.[0]?.feature ||
-                    "N/A"}
+                  {detail.top_shap_features?.[0]?.feature
+                    ? factLabel(splitFeature(detail.top_shap_features[0].feature).name)
+                    : "N/A"}
                 </p>
 
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="mt-1 text-2xs text-muted-foreground">
                   SHAP{" "}
                   {Number(
                     detail.top_shap_features?.[0]
@@ -637,7 +650,7 @@ export default function AccountInvestigation() {
               </div>
 
               <div className="rounded-lg border border-border bg-muted/20 p-3">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   Graph Evidence
                 </p>
 
@@ -645,7 +658,7 @@ export default function AccountInvestigation() {
                   {graphEvidence.total_graph_links ?? 0} links
                 </p>
 
-                <p className="mt-1 truncate text-[10px] text-muted-foreground">
+                <p className="mt-1 truncate text-2xs text-muted-foreground">
                   Strongest:{" "}
                   {relationshipLabels[
                     graphEvidence.strongest_edge_type
@@ -656,7 +669,7 @@ export default function AccountInvestigation() {
               </div>
 
               <div className="rounded-lg border border-border bg-muted/20 p-3">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   Evidence Readiness
                 </p>
 
@@ -670,7 +683,7 @@ export default function AccountInvestigation() {
                     : "Pre-dispute"}
                 </p>
 
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="mt-1 text-2xs text-muted-foreground">
                   {detail.evidence_status
                     ?.has_dispute_at_cutoff
                     ? "Dispute evidence evaluated."
@@ -693,7 +706,7 @@ export default function AccountInvestigation() {
                 </p>
               </div>
 
-              <span className="shrink-0 text-[10px] text-muted-foreground">
+              <span className="shrink-0 text-2xs text-muted-foreground">
                 {Object.keys(displayedFacts).length} fields
               </span>
             </div>
@@ -706,8 +719,8 @@ export default function AccountInvestigation() {
                       key={key}
                       className="min-w-0"
                     >
-                      <dt className="truncate text-[10px] text-muted-foreground">
-                        {key}
+                      <dt className="truncate text-2xs text-muted-foreground">
+                        {factLabel(key)}
                       </dt>
 
                       <dd className="mt-0.5 truncate text-xs font-medium">
@@ -735,7 +748,7 @@ export default function AccountInvestigation() {
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="rounded-lg border border-border p-3">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs uppercase tracking-wide text-muted-foreground">
                   Risk Model
                 </p>
 
@@ -745,13 +758,13 @@ export default function AccountInvestigation() {
                   )}
                 </p>
 
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="mt-1 text-2xs text-muted-foreground">
                   Score {formatScore(detail.proba)}
                 </p>
               </div>
 
               <div className="rounded-lg border border-border p-3">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs uppercase tracking-wide text-muted-foreground">
                   AI Investigator
                 </p>
 
@@ -761,7 +774,7 @@ export default function AccountInvestigation() {
                     : "Not yet run"}
                 </p>
 
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="mt-1 text-2xs text-muted-foreground">
                   {investigation
                     ? "Analysis available"
                     : "Run when ready"}
@@ -769,7 +782,7 @@ export default function AccountInvestigation() {
               </div>
 
               <div className="rounded-lg border border-border p-3">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs uppercase tracking-wide text-muted-foreground">
                   Policy Authority
                 </p>
 
@@ -777,7 +790,7 @@ export default function AccountInvestigation() {
                   Deterministic Policy Engine
                 </p>
 
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="mt-1 text-2xs text-muted-foreground">
                   AI cannot execute financial actions.
                 </p>
               </div>
@@ -805,8 +818,8 @@ export default function AccountInvestigation() {
                       key={feature.feature}
                       className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2"
                     >
-                      <span className="min-w-0 truncate text-xs">
-                        {feature.feature}
+                      <span className="min-w-0 truncate text-xs" title={feature.feature}>
+                        <FeatureName feature={feature.feature} />
                       </span>
 
                       <span
@@ -842,7 +855,7 @@ export default function AccountInvestigation() {
               </div>
 
               {featureAblation?.model_version && (
-                <span className="shrink-0 text-[10px] text-muted-foreground">
+                <span className="shrink-0 text-2xs text-muted-foreground">
                   {featureAblation.model_version}
                 </span>
               )}
@@ -891,7 +904,7 @@ export default function AccountInvestigation() {
               featureAblation?.ablations?.length > 0 && (
                 <div className="mt-3">
                   <div className="mb-3 rounded-md border border-border bg-muted/20 p-3">
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       Original model score
                     </p>
 
@@ -910,11 +923,11 @@ export default function AccountInvestigation() {
                           className="rounded-md border border-border p-3"
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <span className="min-w-0 truncate text-xs font-medium">
-                              {item.feature}
+                            <span className="min-w-0 truncate text-xs font-medium" title={item.feature}>
+                              <FeatureName feature={item.feature} />
                             </span>
 
-                            <span className="shrink-0 text-[10px] text-muted-foreground">
+                            <span className="shrink-0 text-2xs text-muted-foreground">
                               SHAP{" "}
                               {Number(
                                 item.shap_value ?? 0
@@ -922,7 +935,7 @@ export default function AccountInvestigation() {
                             </span>
                           </div>
 
-                          <div className="mt-3 grid grid-cols-3 gap-3 text-[10px]">
+                          <div className="mt-3 grid grid-cols-3 gap-3 text-2xs">
                             <div>
                               <span className="block text-muted-foreground">
                                 Original
@@ -983,7 +996,7 @@ export default function AccountInvestigation() {
                     )}
                   </div>
 
-                  <p className="mt-3 text-[10px] leading-4 text-muted-foreground">
+                  <p className="mt-3 text-2xs leading-4 text-muted-foreground">
                     Ablation shows model sensitivity, not causal influence or
                     proof of abuse.
                   </p>
@@ -1004,7 +1017,7 @@ export default function AccountInvestigation() {
                 </p>
               </div>
 
-              <span className="shrink-0 text-[10px] text-muted-foreground">
+              <span className="shrink-0 text-2xs text-muted-foreground">
                 {detail.evidence_status
                   ?.has_dispute_at_cutoff
                   ? "Dispute observed"
@@ -1020,12 +1033,12 @@ export default function AccountInvestigation() {
                   key={field}
                   className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2"
                 >
-                  <span className="min-w-0 truncate font-mono text-[10px]">
+                  <span className="min-w-0 truncate font-mono text-2xs">
                     {field}
                   </span>
 
                   <span
-                    className={`shrink-0 text-[11px] font-medium ${evidenceClass(
+                    className={`shrink-0 text-2xs font-medium ${evidenceClass(
                       status
                     )}`}
                   >
@@ -1037,7 +1050,7 @@ export default function AccountInvestigation() {
 
             {!detail.evidence_status
               ?.has_dispute_at_cutoff && (
-              <p className="mt-3 text-[10px] leading-4 text-muted-foreground">
+              <p className="mt-3 text-2xs leading-4 text-muted-foreground">
                 No dispute existed at the prediction cutoff; missing evidence
                 is therefore not yet actionable.
               </p>
@@ -1057,7 +1070,7 @@ export default function AccountInvestigation() {
               </p>
             </div>
 
-            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted/20 p-3 font-mono text-[10px] leading-5">
+            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted/20 p-3 font-mono text-2xs leading-5">
               {buildCaseReport(
                 detail,
                 derivedFacts
@@ -1074,7 +1087,7 @@ export default function AccountInvestigation() {
           <Card className="p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   Abuse Ring / Community Context
                 </p>
 
@@ -1088,7 +1101,7 @@ export default function AccountInvestigation() {
                 </h3>
               </div>
 
-              <span className="shrink-0 rounded-full border border-border px-2 py-1 text-[10px] font-medium">
+              <span className="shrink-0 rounded-full border border-border px-2 py-1 text-2xs font-medium">
                 {detail.risk_tier}
               </span>
             </div>
@@ -1101,7 +1114,7 @@ export default function AccountInvestigation() {
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   Linked accounts
                 </p>
 
@@ -1111,7 +1124,7 @@ export default function AccountInvestigation() {
               </div>
 
               <div>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   Peak member risk
                 </p>
 
@@ -1121,7 +1134,7 @@ export default function AccountInvestigation() {
               </div>
 
               <div className="min-w-0">
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   Strongest relationship
                 </p>
 
@@ -1135,7 +1148,7 @@ export default function AccountInvestigation() {
               </div>
 
               <div>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   Weight
                 </p>
 
@@ -1162,13 +1175,13 @@ export default function AccountInvestigation() {
                     Account Network
                   </h3>
 
-                  <p className="mt-1 text-[10px] text-muted-foreground">
+                  <p className="mt-1 text-2xs text-muted-foreground">
                     Interactive network evidence remains visible during the
                     investigation.
                   </p>
                 </div>
 
-                <span className="shrink-0 rounded-full border border-border px-2 py-1 text-[9px] font-medium">
+                <span className="shrink-0 rounded-full border border-border px-2 py-1 text-2xs font-medium">
                   GRAPH
                 </span>
               </div>
@@ -1209,7 +1222,7 @@ export default function AccountInvestigation() {
                 Strongest Relationships
               </h3>
 
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-2xs text-muted-foreground">
                 {graphEvidence.linked_accounts?.length ??
                   0}{" "}
                 links
@@ -1225,7 +1238,7 @@ export default function AccountInvestigation() {
                       key={`${link.linked_account}-${idx}`}
                       className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
                     >
-                      <span className="min-w-0 truncate text-[10px]">
+                      <span className="min-w-0 truncate text-2xs">
                         {relationshipLabels[
                           link.edge_type
                         ] || link.edge_type}
@@ -1233,7 +1246,7 @@ export default function AccountInvestigation() {
                         {link.linked_account}
                       </span>
 
-                      <span className="shrink-0 text-[10px] text-muted-foreground">
+                      <span className="shrink-0 text-2xs text-muted-foreground">
                         {link.edge_type ===
                           graphEvidence.strongest_edge_type &&
                         graphEvidence.strongest_edge_weight !=
@@ -1254,17 +1267,17 @@ export default function AccountInvestigation() {
 
             {graphEvidence.strongest_edge_explanation && (
               <div className="mt-3 rounded-md border border-border bg-muted/20 p-3">
-                <p className="text-[10px] font-medium">
+                <p className="text-2xs font-medium">
                   Why this relationship is surfaced
                 </p>
 
-                <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
+                <p className="mt-1 text-2xs leading-4 text-muted-foreground">
                   {graphEvidence.strongest_edge_explanation}
                 </p>
               </div>
             )}
 
-            <p className="mt-3 text-[9px] leading-4 text-muted-foreground">
+            <p className="mt-3 text-2xs leading-4 text-muted-foreground">
               Relationship weights are evidence-prioritization heuristics,
               not proof of coordinated abuse.
             </p>
@@ -1277,7 +1290,7 @@ export default function AccountInvestigation() {
                 Investigation Timeline
               </h3>
 
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-2xs text-muted-foreground">
                 {timeline.length} events
               </span>
             </div>
@@ -1292,7 +1305,7 @@ export default function AccountInvestigation() {
                     >
                       <div className="absolute -left-[1.35rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-foreground" />
 
-                      <time className="text-[9px] text-muted-foreground">
+                      <time className="text-2xs text-muted-foreground">
                         {new Date(
                           event.timestamp
                         ).toLocaleString()}
@@ -1302,7 +1315,7 @@ export default function AccountInvestigation() {
                         {event.event}
                       </p>
 
-                      <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
+                      <p className="mt-0.5 text-2xs leading-4 text-muted-foreground">
                         {event.details}
                       </p>
                     </li>
@@ -1320,7 +1333,7 @@ export default function AccountInvestigation() {
           <Card className="p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   Recommended Action
                 </p>
 
@@ -1329,7 +1342,7 @@ export default function AccountInvestigation() {
                     "No action available"}
                 </p>
 
-                <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
+                <p className="mt-1 text-2xs leading-4 text-muted-foreground">
                   Final authority: deterministic policy engine.
                   AI analysis is advisory only.
                 </p>
@@ -1350,7 +1363,7 @@ export default function AccountInvestigation() {
           <Card className="p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   AI Investigator
                 </p>
 
@@ -1361,7 +1374,7 @@ export default function AccountInvestigation() {
                 </p>
 
                 {investigation?.confidence && (
-                  <p className="mt-1 text-[10px] text-muted-foreground">
+                  <p className="mt-1 text-2xs text-muted-foreground">
                     Confidence:{" "}
                     {investigation.confidence}
                   </p>
@@ -1372,7 +1385,7 @@ export default function AccountInvestigation() {
                 type="button"
                 onClick={handleInvestigate}
                 disabled={isInvestigating}
-                className="rounded-md bg-black px-3 py-2 text-xs font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+                className="rounded-md bg-foreground px-3 py-2 text-xs font-medium text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isInvestigating
                   ? "Investigating…"
@@ -1385,7 +1398,7 @@ export default function AccountInvestigation() {
             {isInvestigating &&
               investigationStep >= 0 && (
                 <div className="mt-3 rounded-md border border-border bg-muted/20 p-3">
-                  <ol className="grid gap-1 text-[10px]">
+                  <ol className="grid gap-1 text-2xs">
                     {INVESTIGATION_STEPS.slice(
                       0,
                       investigationStep + 1
@@ -1416,7 +1429,7 @@ export default function AccountInvestigation() {
                     AI Investigation Result
                   </h3>
 
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-2xs text-muted-foreground">
                     Advisory only
                   </span>
                 </div>
@@ -1429,7 +1442,7 @@ export default function AccountInvestigation() {
                         Financial Exposure
                       </h4>
 
-                      <div className="mt-3 grid grid-cols-3 gap-3 text-[10px]">
+                      <div className="mt-3 grid grid-cols-3 gap-3 text-2xs">
                         <div>
                           <span className="block text-muted-foreground">
                             Gross order value
@@ -1473,7 +1486,7 @@ export default function AccountInvestigation() {
                         </div>
                       </div>
 
-                      <p className="mt-3 text-[9px] leading-4 text-muted-foreground">
+                      <p className="mt-3 text-2xs leading-4 text-muted-foreground">
                         Financial values are calculated deterministically
                         and are authoritative over AI-generated prose.
                       </p>
@@ -1490,7 +1503,7 @@ export default function AccountInvestigation() {
                     </p>
 
                     {investigation.confidence && (
-                      <p className="mt-2 text-[10px] text-muted-foreground">
+                      <p className="mt-2 text-2xs text-muted-foreground">
                         Confidence:{" "}
                         <span className="font-medium">
                           {investigation.confidence}
@@ -1506,7 +1519,7 @@ export default function AccountInvestigation() {
                         Key Findings
                       </h4>
 
-                      <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px]">
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-2xs">
                         {investigation.key_findings.map(
                           (finding, idx) => (
                             <li key={idx}>{finding}</li>
@@ -1523,7 +1536,7 @@ export default function AccountInvestigation() {
                         Evidence Gaps
                       </h4>
 
-                      <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px]">
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-2xs">
                         {investigation.evidence_gaps.map(
                           (gap, idx) => (
                             <li key={idx}>{gap}</li>
@@ -1540,7 +1553,7 @@ export default function AccountInvestigation() {
                         Uncertainties
                       </h4>
 
-                      <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px]">
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-2xs">
                         {investigation.uncertainties.map(
                           (item, idx) => (
                             <li key={idx}>{item}</li>
@@ -1555,7 +1568,7 @@ export default function AccountInvestigation() {
                       Investigation Chain
                     </h4>
 
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[9px] md:grid-cols-4">
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-2xs md:grid-cols-4">
                       {[
                         [
                           "Risk model",
@@ -1598,7 +1611,7 @@ export default function AccountInvestigation() {
                       ))}
                     </div>
 
-                    <p className="mt-2 text-[9px] leading-4 text-muted-foreground">
+                    <p className="mt-2 text-2xs leading-4 text-muted-foreground">
                       AI analysis is advisory; deterministic financial
                       values and policy remain authoritative.
                     </p>
@@ -1612,7 +1625,7 @@ export default function AccountInvestigation() {
                           Tool Trace
                         </h4>
 
-                        <span className="text-[9px] text-muted-foreground">
+                        <span className="text-2xs text-muted-foreground">
                           {
                             investigation
                               .tool_calls.length
@@ -1640,11 +1653,11 @@ export default function AccountInvestigation() {
                                 }
                                 className="flex w-full items-center justify-between gap-3 text-left"
                               >
-                                <span className="min-w-0 truncate font-mono text-[10px]">
+                                <span className="min-w-0 truncate font-mono text-2xs">
                                   {call.tool}
                                 </span>
 
-                                <span className="shrink-0 text-[9px] text-muted-foreground">
+                                <span className="shrink-0 text-2xs text-muted-foreground">
                                   {expandedTool ===
                                   idx
                                     ? "Hide"
@@ -1652,13 +1665,13 @@ export default function AccountInvestigation() {
                                 </span>
                               </button>
 
-                              <p className="mt-1 text-[9px] leading-4 text-muted-foreground">
+                              <p className="mt-1 text-2xs leading-4 text-muted-foreground">
                                 {call.result_summary}
                               </p>
 
                               {expandedTool ===
                                 idx && (
-                                <pre className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-[9px]">
+                                <pre className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-2xs">
                                   {JSON.stringify(
                                     call,
                                     null,
@@ -1679,7 +1692,7 @@ export default function AccountInvestigation() {
                         Investigation Complete
                       </h4>
 
-                      <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] md:grid-cols-3">
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-2xs md:grid-cols-3">
                         <div>
                           <span className="block text-muted-foreground">
                             Tools executed
@@ -1771,7 +1784,7 @@ export default function AccountInvestigation() {
 
                   {investigation.duration_seconds !=
                     null && (
-                    <p className="text-[9px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       Investigation duration:{" "}
                       {investigation.duration_seconds}s
                     </p>
@@ -1785,7 +1798,7 @@ export default function AccountInvestigation() {
                       </span>
                     </p>
 
-                    <p className="mt-1 text-[9px] text-muted-foreground">
+                    <p className="mt-1 text-2xs text-muted-foreground">
                       Action source:{" "}
                       {investigation.action_source ===
                       "deterministic_policy"

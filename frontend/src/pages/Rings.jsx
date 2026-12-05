@@ -4,15 +4,9 @@ import ForceGraph2D from "react-force-graph-2d";
 import { getGraphOverview } from "../api/graph";
 import { getQueue } from "../api/queue";
 import { getRing, getRings } from "../api/rings";
+import { EDGE_TYPES } from "../constants";
 
-const EDGE_COLORS = {
-  shares_device: "#3b82f6",
-  shares_address: "#10b981",
-  shares_phone: "#f59e0b",
-  shares_payment_instrument: "#ef4444",
-  shares_ip_prefix: "#8b5cf6",
-  shares_coupon: "#ec4899",
-};
+const EDGE_COLORS = Object.fromEntries(EDGE_TYPES.map((e) => [e.key, e.color]));
 
 const EDGE_LABELS = {
   shares_device: "Device",
@@ -1622,7 +1616,7 @@ export default function Rings() {
               Ring-level detection
             </p>
 
-            <h2 className="text-xl font-semibold">
+            <h2 className="page-title">
               Suspicious abuse networks
             </h2>
 
@@ -1697,7 +1691,7 @@ export default function Rings() {
         </div>
 
         {ringError && (
-          <div className="mb-4 rounded-md border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-muted-foreground">
+          <div className="mb-4 rounded-md border border-tag/60 bg-tag/15 px-3 py-2 text-xs text-muted-foreground">
             {ringError}
           </div>
         )}
@@ -1712,7 +1706,7 @@ export default function Rings() {
                 className={`w-full text-left rounded-lg border bg-card p-4 transition-colors ${
                   String(selectedRingId) ===
                   String(ring.candidate_id)
-                    ? "border-black dark:border-white ring-1 ring-black/10 dark:ring-white/10"
+                    ? "border-foreground ring-1 ring-foreground/10"
                     : "border-border hover:bg-accent"
                 }`}
               >
@@ -1781,7 +1775,7 @@ export default function Rings() {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-muted-foreground mt-4">
+                <p className="text-2xs text-muted-foreground mt-4">
                   {ring.detected
                     ? ring.recommended_action ||
                       "Route to investigation"
@@ -1976,7 +1970,7 @@ export default function Rings() {
                     className={`w-full text-left rounded-lg border bg-card p-4 transition-colors cursor-pointer ${
                       selectedCommunityIndex ===
                       index
-                        ? "border-black dark:border-white ring-1 ring-black/10 dark:ring-white/10"
+                        ? "border-foreground ring-1 ring-foreground/10"
                         : "border-border hover:bg-accent"
                     }`}
                   >
@@ -2320,7 +2314,7 @@ export default function Rings() {
                   ).toFixed(2)}
                 </p>
 
-                <p className="text-[11px] text-muted-foreground mt-2">
+                <p className="text-2xs text-muted-foreground mt-2">
                   This is the strongest configured
                   relationship weight in the selected ring;
                   it prioritizes evidence for review and does
@@ -2366,7 +2360,7 @@ export default function Rings() {
                 className={`px-3 py-1 rounded-full text-sm ${
                   edgeFilter ===
                   filter
-                    ? "bg-black text-white dark:bg-white dark:text-black"
+                    ? "bg-foreground text-background"
                     : "border border-border text-muted-foreground hover:bg-accent"
                 }`}
               >
@@ -2634,7 +2628,7 @@ export default function Rings() {
                 8 / globalScale
               );
 
-            ctx.font = `${fontSize}px Inter, Sans-Serif`;
+            ctx.font = `${fontSize}px Archivo, sans-serif`;
 
             ctx.textAlign =
               "center";

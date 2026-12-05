@@ -135,7 +135,7 @@ export default function AuditLog() {
       --------------------------------------------------------- */}
 
       <div>
-        <h2 className="text-xl font-semibold">
+        <h2 className="page-title">
           Investigation Audit Trail
         </h2>
 
@@ -315,14 +315,14 @@ export default function AuditLog() {
                             {record.feature_snapshot && (
                               <details className="mt-3">
                                 <summary className="cursor-pointer text-xs font-medium">Recorded decision snapshot</summary>
-                                <pre className="mt-2 whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-[11px]">{record.feature_snapshot}</pre>
+                                <pre className="mt-2 whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-2xs">{record.feature_snapshot}</pre>
                               </details>
                             )}
 
                             {record.evidence_subgraph && (
                               <details className="mt-3">
                                 <summary className="cursor-pointer text-xs font-medium">Evidence subgraph reference</summary>
-                                <pre className="mt-2 whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-[11px]">{record.evidence_subgraph}</pre>
+                                <pre className="mt-2 whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-2xs">{record.evidence_subgraph}</pre>
                               </details>
                             )}
                           </div>
@@ -626,7 +626,7 @@ export default function AuditLog() {
                                   </div>
                                 </div>
 
-                                <p className="text-[11px] text-muted-foreground mt-3">
+                                <p className="text-2xs text-muted-foreground mt-3">
                                   The model produces the risk signal. Investigation
                                   gathers evidence. The deterministic policy controls
                                   the recommended action. AI does not directly execute

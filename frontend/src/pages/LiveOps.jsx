@@ -201,14 +201,14 @@ export default function LiveOps() {
         <div>
           <div className="flex items-center gap-2">
             <Radar className="h-5 w-5 text-muted-foreground" />
-            <h2 className="text-2xl font-semibold">Live Operations</h2>
+            <h2 className="page-title">Live operations</h2>
           </div>
           <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
             <span className="relative flex h-2 w-2" aria-hidden="true">
               {!paused && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-75 motion-reduce:animate-none" />
               )}
-              <span className={`relative inline-flex h-2 w-2 rounded-full ${paused ? "bg-muted-foreground" : "bg-emerald-500"}`} />
+              <span className={`relative inline-flex h-2 w-2 rounded-full ${paused ? "bg-muted-foreground" : "bg-ok"}`} />
             </span>
             {paused ? "Paused" : `Live · polling every ${FAST_MS / 1000}s`}
             {lastPoll && <span>· updated {timeOf(lastPoll)}</span>}
@@ -418,7 +418,7 @@ function HealthRow({ label, ok, okText, badText }) {
       <dd className="flex items-center gap-2">
         <span
           className={`inline-block h-2 w-2 rounded-full ${
-            ok == null ? "bg-muted-foreground" : ok ? "bg-emerald-500" : "bg-destructive"
+            ok == null ? "bg-muted-foreground" : ok ? "bg-ok" : "bg-destructive"
           }`}
         />
         {ok == null ? "Checking…" : ok ? okText : badText}

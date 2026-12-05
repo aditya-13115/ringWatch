@@ -233,7 +233,7 @@ export default function Metrics() {
       ===================================================== */}
 
       <div>
-        <h2 className="text-2xl font-semibold">
+        <h2 className="page-title">
           Model Evaluation
         </h2>
 
@@ -246,7 +246,7 @@ export default function Metrics() {
           CURRENT OPERATING MODEL
       ===================================================== */}
 
-      <Card className="p-6 border-black">
+      <Card className="p-6 border-foreground">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
 
           <div>
@@ -472,7 +472,7 @@ export default function Metrics() {
           </p>
         </Card>
 
-        <Card className="p-4 border-black">
+        <Card className="p-4 border-foreground">
           <h3 className="text-sm font-medium mb-2">
             V4 Ensemble
           </h3>
@@ -521,7 +521,7 @@ export default function Metrics() {
 
                   <div className="w-full bg-muted rounded h-2">
                     <div
-                      className="bg-black h-2 rounded"
+                      className="bg-foreground h-2 rounded"
                       style={{
                         width: `${(cost / maxCost) * 100}%`,
                       }}
@@ -599,7 +599,7 @@ export default function Metrics() {
       )}
 
       {costReduction !== null && (
-        <Card className="p-4 border-black">
+        <Card className="p-4 border-foreground">
           <h3 className="text-sm font-medium mb-2">Merchant Loss View</h3>
           <p className="text-sm">
             The V4 Ensemble reduces modeled intervention cost by <strong>{costReduction.toFixed(1)}%</strong> versus the persisted rule baseline on the held-out test set.
@@ -635,7 +635,7 @@ export default function Metrics() {
 
         <Link
           to="/dashboard"
-          className="inline-block bg-black text-white px-4 py-2 rounded-md text-sm"
+          className="inline-block bg-foreground text-background px-4 py-2 rounded-md text-sm"
         >
           View Investigation Queue →
         </Link>
@@ -807,11 +807,11 @@ function ScatterPlot({ points }) {
     precision * innerHeight;
 
   const modelColors = {
-    Baseline: "#6B7280",
-    "LightGBM A": "#2563EB",
-    "LightGBM B": "#16A34A",
-    GNN: "#9333EA",
-    "V4 Ensemble": "#DC2626",
+    Baseline: "#6a737e",
+    "LightGBM A": "#3b6fb6",
+    "LightGBM B": "#2f8a6a",
+    GNN: "#7d5bc4",
+    "V4 Ensemble": "#c8233a",
   };
 
   return (

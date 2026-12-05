@@ -1,14 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { getAccountGraph } from "../api/account";
+import { EDGE_TYPES } from "../constants";
 
-const EDGE_COLORS = {
-  shares_device: "#3b82f6",
-  shares_address: "#10b981",
-  shares_phone: "#f59e0b",
-  shares_payment_instrument: "#ef4444",
-  shares_ip_prefix: "#8b5cf6",
-  shares_coupon: "#ec4899",
-};
+const EDGE_COLORS = Object.fromEntries(EDGE_TYPES.map((e) => [e.key, e.color]));
 
 const EDGE_LABELS = {
   shares_device: "Device",
@@ -121,7 +115,7 @@ export default function GraphView({ accountId }) {
             onClick={() => setEdgeFilter(filter)}
             className={`px-2 py-0.5 rounded-full text-xs ${
               edgeFilter === filter
-                ? "bg-black text-white dark:bg-white dark:text-black"
+                ? "bg-foreground text-background"
                 : "border border-border text-muted-foreground hover:bg-accent"
             }`}
           >
@@ -277,7 +271,7 @@ export default function GraphView({ accountId }) {
             </div>
           </div>
 
-          <p className="text-[11px] text-muted-foreground mt-3">
+          <p className="text-2xs text-muted-foreground mt-3">
             Relationship weight is an initial heuristic evidence
             strength, not proof of coordinated abuse.
           </p>
