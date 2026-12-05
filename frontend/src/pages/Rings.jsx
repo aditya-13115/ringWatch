@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ForceGraph2D from "react-force-graph-2d";
 import { getGraphOverview } from "../api/graph";
@@ -16,6 +16,23 @@ const EDGE_LABELS = {
   shares_ip_prefix: "IP",
   shares_coupon: "Coupon",
 };
+
+// Force layout tuning. Most of the layout is computed before the first paint
+// (warm-up ticks), so the graph appears already arranged and only settles
+// briefly on screen instead of drifting for seconds.
+const LAYOUT_WARMUP_TICKS = 120;
+const LAYOUT_COOLDOWN_TICKS = 90;
+const LAYOUT_ALPHA_DECAY = 0.035;
+// Node shadows and ID labels are drawn only from 100% zoom (labels are 8px
+// there; zoomed out they are unreadable), or for the selected community and
+// the hovered node.
+const DETAIL_ZOOM = 1;
+// Zoom buttons step from the current zoom with a short eased transition.
+const ZOOM_STEP = 2;
+const ZOOM_MS = 250;
+// The first layout waits for the ring list (it decides which communities are
+// highlighted), but never longer than this.
+const RING_LIST_WAIT_MS = 2500;
 
 const COMMUNITY_COLORS = [
   "#3b82f6",
@@ -80,6 +97,16 @@ export default function Rings() {
   const [selectedRing, setSelectedRing] = useState(null);
   const [ringLoading, setRingLoading] = useState(true);
   const [ringError, setRingError] = useState(null);
+  // True once the first ring list answered, failed, or took too long; the
+  // graph is laid out after that, so it is arranged once instead of twice.
+  const [ringsReady, setRingsReady] = useState(false);
+  // After the first layout, filter changes animate instead of pre-computing.
+  const [firstLayoutDone, setFirstLayoutDone] = useState(false);
+  // The canvas is sized to its box; left unset it takes the whole window,
+  // so zoom-to-fit centred the graph off-screen and drew hidden pixels.
+  const [graphBox, setGraphBox] = useState(null);
+  const [graphSize, setGraphSize] = useState({ width: 0, height: 0 });
+  const showGraph = ringsReady && graphSize.width > 0;
 
   const [communityLimit, setCommunityLimit] = useState(3);
   const [selectedCommunityIndex, setSelectedCommunityIndex] =
@@ -87,6 +114,8 @@ export default function Rings() {
 
   const fgRef = useRef();
   const initialFitDone = useRef(false);
+  const settledFitDone = useRef(false);
+  const paletteRef = useRef(null);
   const communityAnchorsRef = useRef(new Map());
 
   const navigate = useNavigate();
@@ -132,9 +161,15 @@ export default function Rings() {
      * Ring detector is loaded independently so a transient ring-artifact
      * problem cannot blank the existing graph page.
      */
+    const ringWait = setTimeout(
+      () => setRingsReady(true),
+      RING_LIST_WAIT_MS
+    );
+
     getRings(250, false)
       .then((data) => {
         if (cancelled) return;
+        clearTimeout(ringWait);
 
         const nextRings = Array.isArray(data?.rings)
           ? data.rings
@@ -149,19 +184,23 @@ export default function Rings() {
           return nextRings[0]?.candidate_id || null;
         });
         setRingLoading(false);
+        setRingsReady(true);
       })
       .catch((e) => {
         if (cancelled) return;
+        clearTimeout(ringWait);
 
         setRingError(
           e?.message ||
             "Ring detector is unavailable; showing graph/community fallback."
         );
         setRingLoading(false);
+        setRingsReady(true);
       });
 
     return () => {
       cancelled = true;
+      clearTimeout(ringWait);
     };
   }, []);
 
@@ -680,13 +719,36 @@ export default function Rings() {
     searchTerm,
   ]);
 
+  useEffect(() => {
+    if (!graphBox) {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width);
+      const height = Math.round(entry.contentRect.height);
+
+      setGraphSize((current) =>
+        current.width === width && current.height === height
+          ? current
+          : { width, height }
+      );
+    });
+
+    observer.observe(graphBox);
+
+    return () => observer.disconnect();
+  }, [graphBox]);
+
   /*
    * ------------------------------------------------------------
    * Community-aware force layout
    * ------------------------------------------------------------
    */
 
-  useEffect(() => {
+  // Layout effect: the graph library applies new data (and runs the warm-up
+  // ticks) on a timer after commit, so forces set here are in place first.
+  useLayoutEffect(() => {
     if (
       !fgRef.current ||
       !graphData.nodes.length
@@ -849,30 +911,11 @@ export default function Rings() {
     /*
      * Initial zoom-to-fit.
      */
-    if (
-      !initialFitDone.current
-    ) {
-      initialFitDone.current =
-        true;
-
-      const timer =
-        setTimeout(() => {
-          if (fgRef.current) {
-            fgRef.current.zoomToFit(
-              400,
-              40
-            );
-          }
-        }, 700);
-
-      return () =>
-        clearTimeout(timer);
-    }
-
     return undefined;
   }, [
     graphData,
     highlightedCommunities,
+    showGraph,
   ]);
 
   /*
@@ -1493,6 +1536,14 @@ export default function Rings() {
     return raw ? `hsl(${raw})` : "";
   };
 
+  // Theme colours for the canvas, read once per frame. Reading them for every
+  // node (getComputedStyle x 2 per node per frame) made the animation stutter.
+  const readPalette = () => ({
+    isDark: document.documentElement.classList.contains("dark"),
+    primary: getCSSVar("--primary") || "#000000",
+    muted: getCSSVar("--muted-foreground") || "#666666",
+  });
+
   /*
    * ------------------------------------------------------------
    * Node interactions
@@ -1528,15 +1579,15 @@ export default function Rings() {
    */
 
   const zoomIn = () => {
-    fgRef.current?.zoom(
-      1.3
-    );
+    const fg = fgRef.current;
+    if (!fg) return;
+    fg.zoom(fg.zoom() * ZOOM_STEP, ZOOM_MS);
   };
 
   const zoomOut = () => {
-    fgRef.current?.zoom(
-      0.7
-    );
+    const fg = fgRef.current;
+    if (!fg) return;
+    fg.zoom(fg.zoom() / ZOOM_STEP, ZOOM_MS);
   };
 
   const resetZoom = () => {
@@ -2407,13 +2458,26 @@ export default function Rings() {
       {/* Force graph */}
 
       <div
+        ref={setGraphBox}
         className="border border-border rounded-lg bg-card overflow-hidden"
         style={{
           height: "70vh",
         }}
       >
+        {!showGraph && (
+          <div
+            role="status"
+            className="flex h-full items-center justify-center text-sm text-muted-foreground"
+          >
+            Arranging the graph…
+          </div>
+        )}
+
+        {showGraph && (
         <ForceGraph2D
           ref={fgRef}
+          width={graphSize.width}
+          height={graphSize.height}
           graphData={graphData}
 
           /*
@@ -2424,6 +2488,8 @@ export default function Rings() {
             ctx,
             globalScale
           ) => {
+            paletteRef.current = readPalette();
+
             drawCommunityBackgrounds(
               ctx,
               globalScale
@@ -2500,10 +2566,8 @@ export default function Rings() {
             ctx,
             globalScale
           ) => {
-            const isDark =
-              document.documentElement.classList.contains(
-                "dark"
-              );
+            const { isDark, primary, muted } =
+              paletteRef.current || readPalette();
 
             const deg =
               degrees[
@@ -2514,16 +2578,6 @@ export default function Rings() {
               communityByNode.get(
                 String(node.id)
               );
-
-            const primary =
-              getCSSVar(
-                "--primary"
-              ) || "#000000";
-
-            const muted =
-              getCSSVar(
-                "--muted-foreground"
-              ) || "#666666";
 
             const radius =
               Math.max(
@@ -2549,24 +2603,29 @@ export default function Rings() {
                   : muted;
             }
 
+            const showDetail =
+              globalScale >= DETAIL_ZOOM;
+
             /*
-             * Shadow.
+             * Shadow (zoomed in only).
              */
-            ctx.beginPath();
+            if (showDetail) {
+              ctx.beginPath();
 
-            ctx.arc(
-              node.x,
-              node.y + 2,
-              radius,
-              0,
-              2 * Math.PI,
-              false
-            );
+              ctx.arc(
+                node.x,
+                node.y + 2,
+                radius,
+                0,
+                2 * Math.PI,
+                false
+              );
 
-            ctx.fillStyle =
-              "rgba(0,0,0,0.15)";
+              ctx.fillStyle =
+                "rgba(0,0,0,0.15)";
 
-            ctx.fill();
+              ctx.fill();
+            }
 
             /*
              * Main circle.
@@ -2620,8 +2679,16 @@ export default function Rings() {
             ctx.stroke();
 
             /*
-             * Label.
+             * Label (zoomed in, selected community, or hovered).
              */
+            if (
+              !showDetail &&
+              !isSelected &&
+              highlightId !== node.id
+            ) {
+              return;
+            }
+
             const fontSize =
               Math.min(
                 11,
@@ -2793,8 +2860,28 @@ export default function Rings() {
             handleNodeHover
           }
 
-          cooldownTicks={150}
+          warmupTicks={
+            firstLayoutDone ? 0 : LAYOUT_WARMUP_TICKS
+          }
+          cooldownTicks={LAYOUT_COOLDOWN_TICKS}
+          d3AlphaDecay={LAYOUT_ALPHA_DECAY}
+          onEngineTick={() => {
+            // Frame the pre-computed layout on the very first painted tick.
+            if (!initialFitDone.current && fgRef.current) {
+              initialFitDone.current = true;
+              fgRef.current.zoomToFit(0, 40);
+              setFirstLayoutDone(true);
+            }
+          }}
+          onEngineStop={() => {
+            // One gentle re-fit once the first layout has settled.
+            if (!settledFitDone.current && fgRef.current) {
+              settledFitDone.current = true;
+              fgRef.current.zoomToFit(400, 40);
+            }
+          }}
         />
+        )}
       </div>
 
       {/* Legend */}

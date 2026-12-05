@@ -39,6 +39,8 @@ class RingService:
         self._candidate_cache = None
         self._member_score_cache = None
         self._edges_cache = None
+        # list_rings results by (limit, detected_only); the artifacts are static.
+        self._list_cache: dict[tuple[int, bool], dict] = {}
 
     def _load_model(self):
         if self._model is not None:
@@ -135,8 +137,13 @@ class RingService:
 
     def _row_to_summary(self, row: pd.Series) -> dict:
         member_ids = json.loads(row.get("member_ids", "[]") or "[]")
-        score = float(row.get("ring_proba", self._score_candidate(row)))
+        # Use the saved score; run the model only when it is missing. (Passing
+        # the model call as a .get() default ran it for every ring.)
+        score = float(
+            row["ring_proba"] if "ring_proba" in row.index else self._score_candidate(row)
+        )
         tier = self._tier(score)
+        strongest_type, strongest_weight = self._strongest_edge(member_ids)
         return {
             "candidate_id": str(row["candidate_id"]),
             "ring_score": score,
@@ -148,34 +155,38 @@ class RingService:
             "mean_account_risk": float(row.get("mean_account_risk", 0.0)),
             "max_account_risk": float(row.get("max_account_risk", 0.0)),
             "internal_edge_count": int(row.get("internal_edge_count", 0)),
-            "strongest_edge_type": self._strongest_edge_type(member_ids),
-            "strongest_edge_weight": self._strongest_edge_weight(member_ids),
+            "strongest_edge_type": strongest_type,
+            "strongest_edge_weight": strongest_weight,
             "member_ids": member_ids,
         }
 
     def _internal_edges(self, member_ids: list[str]) -> pd.DataFrame:
-        edges = self._load_edges()
-        if edges.empty:
-            return edges
+        # Read the cached edge table directly (no full copy per ring) and filter
+        # on the first endpoint before checking the second on that small subset.
+        if self._edges_cache is None:
+            self._load_edges()
+        edges = self._edges_cache
+        if edges is None or edges.empty:
+            return pd.DataFrame()
         ids = set(member_ids)
-        return edges[
-            edges["account_id_1"].isin(ids) & edges["account_id_2"].isin(ids)
-        ].copy()
+        first = edges[edges["account_id_1"].isin(ids)]
+        return first[first["account_id_2"].isin(ids)].copy()
 
-    def _strongest_edge_type(self, member_ids: list[str]) -> str | None:
+    def _strongest_edge(self, member_ids: list[str]) -> tuple[str | None, float | None]:
+        """Type of the heaviest internal edge and the maximum internal weight."""
         edges = self._internal_edges(member_ids)
         if edges.empty:
-            return None
-        row = edges.sort_values("weight", ascending=False).iloc[0]
-        return str(row["edge_type"])
-
-    def _strongest_edge_weight(self, member_ids: list[str]) -> float | None:
-        edges = self._internal_edges(member_ids)
-        if edges.empty:
-            return None
-        return float(pd.to_numeric(edges["weight"], errors="coerce").max())
+            return None, None
+        top = edges.sort_values("weight", ascending=False).iloc[0]
+        weight = float(pd.to_numeric(edges["weight"], errors="coerce").max())
+        return str(top["edge_type"]), weight
 
     def list_rings(self, limit: int = 25, detected_only: bool = False) -> dict:
+        key = (max(1, min(limit, 250)), bool(detected_only))
+        cached = self._list_cache.get(key)
+        if cached is not None:
+            return cached
+
         df = self._load_candidates()
         if df.empty:
             return {"rings": [], "total": 0, "detected_count": 0, "model": {}}
@@ -193,7 +204,7 @@ class RingService:
         df = df.sort_values("ring_proba", ascending=False).head(max(1, min(limit, 250)))
         rings = [self._row_to_summary(row) for _, row in df.iterrows()]
         metrics = self._load_metrics()
-        return {
+        result = {
             "rings": rings,
             "total": int(len(self._load_candidates())),
             "detected_count": detected_count,
@@ -210,6 +221,8 @@ class RingService:
                 "test_ring_coverage": metrics.get("test_ring_coverage", {}),
             },
         }
+        self._list_cache[key] = result
+        return result
 
     def get_ring(self, candidate_id: str) -> dict | None:
         df = self._load_candidates()
