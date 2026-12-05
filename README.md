@@ -1,18 +1,14 @@
 <div align="center">
 
-<img src="frontend/src/assets/ringwatch-logo.png" alt="RingWatch logo" width="96" />
+<img src="docs/assets/ringwatch-logo.svg" alt="RingWatch logo: a ring of linked accounts with one flagged" width="96" />
 
 # RingWatch
 
-### Explainable detection and investigation of coordinated refund abuse rings
+### Find the refund-abuse rings hiding behind ordinary accounts
 
-Defense-only risk intelligence for post-delivery refund, return and chargeback abuse.
+RingWatch links accounts that share devices, phones, cards and addresses, scores every account and every ring, and shows the investigator exactly why. It is defense-only: it ranks cases for a person to review and never blocks a customer or a refund on its own.
 
 <br />
-
-<a href="https://razorpay.com/buildathon/">Razorpay AI Buildathon</a> · Track 02: AI Risk Manager · Abuse-ring sentinel
-
-<br /><br />
 
 ![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
@@ -27,7 +23,11 @@ Defense-only risk intelligence for post-delivery refund, return and chargeback a
 
 </div>
 
-## 🎥 Demo
+<p align="center">
+  <img src="docs/assets/screenshots/landing.png" alt="RingWatch landing page: headline, key numbers and an evidence board linking five accounts to ring RING-C0002" width="100%" />
+</p>
+
+## Demo
 
 [![RingWatch Demo](https://img.shields.io/badge/▶%20Watch%20Demo-RingWatch-red?style=for-the-badge)](https://drive.google.com/drive/folders/1JHYmSgawcu-xNvaJs4rqkAbZmhx_T2jG?usp=drive_link)
 
@@ -45,20 +45,9 @@ RingWatch turns those signals into an investigator workflow:
 
 The system is intentionally defense-only. It prioritizes cases for review; it does not automatically declare a customer fraudulent, deny a refund, seize funds or execute an irreversible action.
 
-## Razorpay AI Buildathon | Track 02
+## Origin
 
-RingWatch is built for **[Razorpay AI Buildathon — Build. Show. Get hired.](https://razorpay.com/buildathon/)**, **Track 02: AI Risk Manager**.
-
-### Track fit
-
-| Buildathon requirement | RingWatch implementation |
-|---|---|
-| Stop merchant losses from fraud, returns and chargebacks | Targets coordinated post-delivery refund/return abuse and surfaces dispute evidence gaps. |
-| Build a working detector / verifier / auto-responder for one loss class | Primary use case is an **abuse-ring sentinel** with account-level risk ranking and a second-stage ring detector. |
-| Measured precision and recall on a held-out test set | Ring-level detector test: **50.0% precision, 90.9% recall, F1 64.5%**, with 10 false positives and 1 false negative at the selected threshold. |
-| Include false-positive cost | Ring model reports **₹2,000 FP cost** and **₹15,000 FN cost**; held-out test operating cost is **₹35,000**. |
-| Defense-only | Model outputs are investigation priorities; bounded actions require human review for high-risk cases. |
-| Show the work | This repository includes the data-generation pipeline, feature engineering, graph construction, models, saved evaluation artifacts, API, UI, tests and architecture documentation. |
+RingWatch began as an entry for the [Razorpay AI Buildathon](https://razorpay.com/buildathon/) (Track 02: AI Risk Manager).
 
 ### The result in one line
 
@@ -223,9 +212,9 @@ Held-out account test results from `ensemble_metrics.json`:
 | False negatives | 116 |
 | Total test cost | ₹2.13M |
 
-### Track 02 ring detector
+### Ring detector
 
-The ring detector is the most directly relevant evaluation for the buildathon track.
+The ring detector is the headline evaluation: it measures whether whole rings are found, not just single accounts.
 
 Held-out ring-candidate test results from `ring_metrics.json`:
 
@@ -322,26 +311,48 @@ The FastAPI application uses `/api` as its application prefix. It also exposes t
 
 ## Frontend
 
-The React/Vite application exposes these user-facing routes:
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/queue.png" alt="Investigation queue with tier filters, score bars, tier stamps and one row expanded to show why the account is flagged" /></td>
+    <td width="50%"><img src="docs/assets/screenshots/case-file.png" alt="Case file for one account: risk score, community, graph links, why it was flagged, observed facts and the account network" /></td>
+  </tr>
+  <tr>
+    <td align="center">Queue: click a row to see why it's flagged</td>
+    <td align="center">Case file: the full investigation for one account</td>
+  </tr>
+</table>
+
+The React/Vite application exposes these routes. The sidebar names are in brackets.
 
 | Route | Purpose |
 |---|---|
-| `/` | Product landing page and architecture/product overview. |
-| `/dashboard` | Ranked account-risk queue. |
-| `/live` | Live-ops style monitoring view over the saved queue/audit/graph data. |
-| `/investigations/:accountId` | Full account investigation workspace. |
-| `/rings` | Ring candidate detector and network/community exploration. |
-| `/audit` | Investigation audit history. |
-| `/metrics` | Model performance, curves and feature-sensitivity analysis. |
-| `/failure-demo` | Razorpay Test Mode/synthetic validation and quarantine demonstration. |
-| `/address-normalization` | Structured address extraction, verification and normalization workflow. |
+| `/` | Landing page: what RingWatch does, the top ring candidate on an evidence board, and how it works. |
+| `/dashboard` (Queue) | Ranked account-risk queue. Filter by tier, choose 10 to 100 rows, and expand a row for the recommended action, strongest link, orders and refunds, and top model signals. |
+| `/investigations/:accountId` (Case file) | Full account investigation workspace. Open one from the queue or type an account ID in the top bar (Ctrl K). |
+| `/live` (Live ops) | Live-ops style monitoring view over the saved queue, audit and graph data. |
+| `/rings` (Rings) | Ring candidate detector and network/community exploration. |
+| `/audit` (Audit log) | Investigation audit history. |
+| `/metrics` (Metrics) | Model performance, curves and feature-sensitivity analysis. |
+| `/failure-demo` (Failure demo) | Razorpay Test Mode/synthetic validation and quarantine demonstration. |
+| `/address-normalization` (Addresses) | Structured address extraction, verification and normalization workflow. |
 | `/verification/:accountId` | Presentation-only verification workflow. |
 | `/human-review/:accountId` | Presentation-only human-review workflow. |
-| `/about` | Product, pipeline and technology overview. |
+| `/about` (About) | Product, pipeline and technology overview. |
 
 The verification and human-review screens are currently **presentation workflows**. Their UI buttons do not persist a reviewer decision to the backend.
 
----
+### Design
+
+The interface is styled as an investigator's case board: a grey pin board, white index cards, red thread for links between accounts, manila tags for shared details, and rubber-stamp tier badges. The light theme is the default; a dark theme is one click away in the top bar and is remembered on that device.
+
+<p align="center">
+  <img src="docs/assets/screenshots/landing-dark.png" alt="The landing page in the dark theme" width="80%" />
+</p>
+
+- **Type:** [Archivo](https://github.com/Omnibus-Type/Archivo) (variable width, condensed for headings) and [IBM Plex Mono](https://github.com/IBM/plex) for account IDs and amounts. Both are self-hosted in `frontend/public/fonts/` under the SIL Open Font License.
+- **Colour:** every colour is a theme token in `frontend/src/index.css` (`--primary`, `--tier-critical` and so on), so both themes stay in step.
+- **Motion:** the logo draws itself once, the landing board pins its cards and threads, queue rows deal in, and the tier filter's highlight slides. Everything respects the reduced-motion setting.
+- **Logo:** a ring of five linked accounts with one flagged in red. The animated version is `docs/assets/ringwatch-logo.svg`; the favicon is `frontend/public/favicon.svg`.
 
 ## Repository layout
 
@@ -369,8 +380,14 @@ RingWatch/
 │   ├── *.csv                 V4 synthetic source tables
 │   └── processed/            graph, features, explanations, metrics, models
 ├── frontend/
-│   └── src/                  React UI, API clients and assets
-├── docs/architecture.md      implementation architecture and runtime boundaries
+│   ├── public/               favicon + self-hosted fonts (Archivo, IBM Plex Mono)
+│   ├── src/pages/            one file per route
+│   ├── src/components/       layout, logo, queue drawer, landing board, graphs
+│   ├── src/api/              API clients
+│   └── src/index.css         theme tokens (light + dark) and animations
+├── docs/
+│   ├── architecture.md       implementation architecture and runtime boundaries
+│   └── assets/               README logo and screenshots
 ├── scripts/                  Razorpay-shaped batch helper
 ├── pyproject.toml            Python dependencies + pytest config
 └── uv.lock                   locked Python environment
@@ -498,7 +515,7 @@ npm run build
 
 ## Razorpay integration boundary
 
-RingWatch includes a Razorpay Test Mode adapter and a deterministic malformed-batch demonstration because the buildathon story benefits from showing what happens when upstream payment data is incomplete or malformed.
+RingWatch includes a Razorpay Test Mode adapter and a deterministic malformed-batch demonstration to show what happens when upstream payment data is incomplete or malformed.
 
 The shipped flow is:
 
