@@ -4,32 +4,36 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
+# Runtime dependencies of the API (what a deployment installs). The API reads
+# saved artifacts; lightgbm + scikit-learn are needed to unpickle the models.
 dependencies = [
-    "faker>=40.37.0",
     "fastapi>=0.141.1",
     "groq>=1.6.0",
     "httpx>=0.28.1",
-    "ipykernel>=7.3.0",
     "lightgbm>=4.7.0",
-    "matplotlib>=3.11.1",
     "numpy>=2.5.2",
-    "optuna>=4.9.0",
     "pandas>=3.0.5",
     "pydantic-settings>=2.15.0",
-    "pytest>=9.1.1",
     "python-dotenv>=1.2.3",
-    "python-louvain>=0.16",
     "razorpay>=2.0.1",
     "scikit-learn>=1.9.0",
-    "shap>=0.52.0",
-    "torch>=2.13.0",
-    "torch-geometric>=2.8.0.post1",
     "uvicorn>=0.52.4",
 ]
 
 [dependency-groups]
+# Training, notebooks and tests. `uv sync` installs this group by default;
+# deployments do not, which keeps the Vercel function under its size limit.
 dev = [
     "black>=26.5.1",
+    "faker>=40.37.0",
+    "ipykernel>=7.3.0",
+    "matplotlib>=3.11.1",
+    "optuna>=4.9.0",
+    "pytest>=9.1.1",
+    "python-louvain>=0.16",
+    "shap>=0.52.0",
+    "torch>=2.13.0",
+    "torch-geometric>=2.8.0.post1",
 ]
 
 [tool.pytest.ini_options]

@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -2266,59 +2266,61 @@ name = "ringwatch"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "faker" },
     { name = "fastapi" },
     { name = "groq" },
     { name = "httpx" },
-    { name = "ipykernel" },
     { name = "lightgbm" },
-    { name = "matplotlib" },
     { name = "numpy" },
-    { name = "optuna" },
     { name = "pandas" },
     { name = "pydantic-settings" },
-    { name = "pytest" },
     { name = "python-dotenv" },
-    { name = "python-louvain" },
     { name = "razorpay" },
     { name = "scikit-learn" },
-    { name = "shap" },
-    { name = "torch" },
-    { name = "torch-geometric" },
     { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "black" },
+    { name = "faker" },
+    { name = "ipykernel" },
+    { name = "matplotlib" },
+    { name = "optuna" },
+    { name = "pytest" },
+    { name = "python-louvain" },
+    { name = "shap" },
+    { name = "torch" },
+    { name = "torch-geometric" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "faker", specifier = ">=40.37.0" },
     { name = "fastapi", specifier = ">=0.141.1" },
     { name = "groq", specifier = ">=1.6.0" },
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "ipykernel", specifier = ">=7.3.0" },
     { name = "lightgbm", specifier = ">=4.7.0" },
-    { name = "matplotlib", specifier = ">=3.11.1" },
     { name = "numpy", specifier = ">=2.5.2" },
-    { name = "optuna", specifier = ">=4.9.0" },
     { name = "pandas", specifier = ">=3.0.5" },
     { name = "pydantic-settings", specifier = ">=2.15.0" },
-    { name = "pytest", specifier = ">=9.1.1" },
     { name = "python-dotenv", specifier = ">=1.2.3" },
-    { name = "python-louvain", specifier = ">=0.16" },
     { name = "razorpay", specifier = ">=2.0.1" },
     { name = "scikit-learn", specifier = ">=1.9.0" },
-    { name = "shap", specifier = ">=0.52.0" },
-    { name = "torch", specifier = ">=2.13.0" },
-    { name = "torch-geometric", specifier = ">=2.8.0.post1" },
     { name = "uvicorn", specifier = ">=0.52.4" },
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "black", specifier = ">=26.5.1" }]
+dev = [
+    { name = "black", specifier = ">=26.5.1" },
+    { name = "faker", specifier = ">=40.37.0" },
+    { name = "ipykernel", specifier = ">=7.3.0" },
+    { name = "matplotlib", specifier = ">=3.11.1" },
+    { name = "optuna", specifier = ">=4.9.0" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "python-louvain", specifier = ">=0.16" },
+    { name = "shap", specifier = ">=0.52.0" },
+    { name = "torch", specifier = ">=2.13.0" },
+    { name = "torch-geometric", specifier = ">=2.8.0.post1" },
+]
 
 [[package]]
 name = "scikit-learn"

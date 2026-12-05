@@ -1,0 +1,6 @@
+# Not used by the API (backend/) at runtime; kept out of the Vercel function.
+frontend/
+notebooks/
+docs/
+data/v1_1k/
+data/v3_scaled_30k/
