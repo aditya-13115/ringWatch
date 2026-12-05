@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.core.config import get_settings
 from backend.core.logging import configure_logging
 from backend.core.middleware import RequestIDMiddleware
+from backend.core.native_libs import preload_openmp
 from backend.dependencies import set_data_store
 from backend.api import timeline
 from backend.api import graph_overview
@@ -31,6 +32,8 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     configure_logging()
+    # Before any LightGBM model is unpickled (see backend/core/native_libs.py).
+    preload_openmp()
     # Load data store (to be implemented in data_loader.py)
     from backend.services.data_loader import DataStore, load_data
 

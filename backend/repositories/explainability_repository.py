@@ -1,3 +1,6 @@
+import os
+import shutil
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -7,7 +10,9 @@ class ExplainabilityRepository:
     def __init__(self, explainability_dir: Path):
         self.explainability_dir = explainability_dir
 
-        self.audit_path = explainability_dir / "investigation_audit_log.csv"
+        self.audit_path = self._writable_audit_path(
+            explainability_dir / "investigation_audit_log.csv"
+        )
 
         self.actions_path = explainability_dir / "bounded_actions_test.csv"
         self.reports_path = explainability_dir / "case_reports_test.csv"
@@ -21,6 +26,30 @@ class ExplainabilityRepository:
         self.evidence = self._read_csv(self.evidence_path)
         self.graph_evidence = self._read_csv(self.graph_evidence_path)
         self.shap = self._read_csv(self.shap_path)
+
+    @staticmethod
+    def _writable_audit_path(path: Path) -> Path:
+        """Where the audit log is read and written.
+
+        Normally the CSV in the explainability folder. When that folder is
+        read-only (a Vercel function, for example), a copy in the temp folder
+        is used instead, started from the saved log. That copy lasts only as
+        long as the running instance.
+        """
+        writable = os.access(path.parent, os.W_OK) and (
+            not path.exists() or os.access(path, os.W_OK)
+        )
+        if writable:
+            return path
+
+        fallback = Path(tempfile.gettempdir()) / "ringwatch" / path.name
+        if not fallback.exists():
+            fallback.parent.mkdir(parents=True, exist_ok=True)
+            if path.exists():
+                staging = fallback.with_suffix(".tmp")
+                shutil.copyfile(path, staging)
+                os.replace(staging, fallback)
+        return fallback
 
     @staticmethod
     def _read_csv(path: Path) -> pd.DataFrame:
